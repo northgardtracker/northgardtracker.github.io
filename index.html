@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ha Huy Hoang — Open-source AI systems &amp; developer tools engineer</title>
+  <meta name="description" content="Ha Huy Hoang (@northgardtracker) — Maintainer of evalvcr, a local-first AI-agent & MCP evaluation and deterministic VCR cassette testing suite across TypeScript and Python." />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://northgardtracker.github.io/" />
+  <meta property="og:title" content="Ha Huy Hoang — Open-source AI systems &amp; developer tools engineer" />
+  <meta property="og:description" content="Maintainer of evalvcr — local-first AI-agent & MCP evaluation and deterministic VCR cassette testing suite (TypeScript + Python)." />
+  <meta property="og:image" content="https://northgardtracker.github.io/assets/banner-dark.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@NorthgardTrcker" />
+  <meta name="twitter:title" content="Ha Huy Hoang (@northgardtracker)" />
+  <meta name="twitter:description" content="Maintainer of evalvcr — local-first AI-agent & MCP evaluation and deterministic VCR cassette testing suite." />
+  <meta name="twitter:image" content="https://northgardtracker.github.io/assets/banner-dark.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #0f1013;
+      --surface-hover: #14161b;
+      --border: #1e2026;
+      --border-strong: #2d313b;
+      --hatch: repeating-linear-gradient(-45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.035) 6px, rgba(255, 255, 255, 0.035) 7px);
+      --text: #f3f4f6;
+      --text-secondary: #a1a6b3;
+      --text-muted: #6c7280;
+      --btn-bg: #f3f4f6;
+      --btn-fg: #0a0a0c;
+      --btn-hover: #ffffff;
+      --tag-bg: #14161b;
+      --tag-border: #252830;
+      --accent: #10b981;
+      --cross: #454a57;
+    }
+
+    html[data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-hover: #eff1f5;
+      --border: #e5e7ec;
+      --border-strong: #cfd5df;
+      --hatch: repeating-linear-gradient(-45deg, transparent, transparent 6px, rgba(15, 23, 42, 0.045) 6px, rgba(15, 23, 42, 0.045) 7px);
+      --text: #111318;
+      --text-secondary: #4b5262;
+      --text-muted: #7b8394;
+      --btn-bg: #111318;
+      --btn-fg: #ffffff;
+      --btn-hover: #242934;
+      --tag-bg: #f3f5f8;
+      --tag-border: #dde2ea;
+      --accent: #059669;
+      --cross: #b0b8c5;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Full-bleed horizontal row with centered 740px architectural rail */
+    .band {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail {
+      position: relative;
+      max-width: 740px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Subtle corner crosshair markers on hero intersections */
+    .rail-corners::before,
+    .rail-corners::after {
+      content: "+";
+      position: absolute;
+      bottom: -10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      line-height: 1;
+      color: var(--cross);
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+    }
+    .rail-corners::before { left: -5px; }
+    .rail-corners::after { right: -5px; }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-link {
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+    .topbar-link:hover {
+      color: var(--text);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .theme-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Hero banner */
+    .hero-banner {
+      display: block;
+      width: 100%;
+      background: var(--surface);
+      line-height: 0;
+    }
+
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1600 / 520;
+      object-fit: cover;
+    }
+
+    html[data-theme="dark"] .img-light { display: none; }
+    html[data-theme="light"] .img-dark { display: none; }
+
+    /* Content cells */
+    .cell {
+      padding: 36px 28px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 4.2vw, 36px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    .hero-role {
+      margin: 6px 0 0;
+      font-size: clamp(18px, 2.8vw, 22px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--text-secondary);
+    }
+
+    .hero-bio {
+      margin: 18px 0 0;
+      max-width: 60ch;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .hero-bio a {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 4px;
+      transition: text-decoration-color 0.15s ease;
+    }
+    .hero-bio a:hover {
+      text-decoration-color: var(--text);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* Architectural diagonal hatch strip (signature detail) */
+    .hatch-strip {
+      height: 24px;
+      background-image: var(--hatch);
+    }
+
+    /* Section labels */
+    .section-kicker {
+      margin: 0 0 18px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Highlights bullet list */
+    .highlights {
+      margin: 0;
+      padding: 0 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .highlights li::marker {
+      color: var(--text-muted);
+    }
+
+    .highlights strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Selected Work cards */
+    .work-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .work-item {
+      display: block;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+
+    .work-item:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .work-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .work-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .work-item:hover .work-title {
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 4px;
+    }
+
+    .work-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .work-desc {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 64ch;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--tag-border);
+      background: var(--tag-bg);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Stack grid */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stack-box {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .stack-label {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stack-value {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .footer-cell {
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 16px; font-size: 12px; }
+      .topbar-right { gap: 11px; }
+      .cell { padding: 26px 18px; }
+      .footer-cell { padding: 20px 18px; }
+      .stack-grid { grid-template-columns: 1fr; }
+      .rail { border-left: none; border-right: none; }
+      .rail-corners::before, .rail-corners::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Utility Bar -->
+  <header class="band">
+    <div class="rail">
+      <div class="topbar">
+        <div class="topbar-left mono">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="local-time">--:-- --</span>
+          <span>— Vietnam</span>
+        </div>
+        <nav class="topbar-right" aria-label="Primary">
+          <a class="topbar-link" href="#work">Work</a>
+          <a class="topbar-link" href="https://evalvcr.mintlify.site" target="_blank" rel="noopener noreferrer">Docs</a>
+          <a class="topbar-link" href="https://github.com/northgardtracker" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="divider-v" aria-hidden="true"></span>
+          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle dark/light mode">
+            <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Banner -->
+    <section class="band">
+      <div class="rail rail-corners">
+        <div class="hero-banner">
+          <img class="img-dark" src="./assets/banner-dark.png" width="1600" height="520" alt="Ha Huy Hoang monochrome portrait on dark micro-dot grid" fetchpriority="high" />
+          <img class="img-light" src="./assets/banner-light.png" width="1600" height="520" alt="Ha Huy Hoang monochrome portrait on light micro-dot grid" fetchpriority="high" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Intro -->
+    <section class="band">
+      <div class="rail">
+        <div class="cell">
+          <h1 class="hero-title">Ha Huy Hoang</h1>
+          <p class="hero-role">Open-source AI systems &amp; developer tools engineer</p>
+          <p class="hero-bio">
+            I maintain <a href="https://github.com/evalvcr/evalvcr" target="_blank" rel="noopener noreferrer">evalvcr</a>, a local-first evaluation and deterministic VCR cassette testing suite for AI agents and MCP servers across TypeScript and Python — built with zero third-party runtime dependencies, pre-disk secret scrubbing, and reproducible CI pipelines.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary" href="#work">Selected work <span aria-hidden="true">↓</span></a>
+            <a class="btn-secondary" href="https://github.com/evalvcr/evalvcr" target="_blank" rel="noopener noreferrer">evalvcr on GitHub <span aria-hidden="true">↗</span></a>
+            <a class="btn-secondary" href="https://evalvcr.vercel.app" target="_blank" rel="noopener noreferrer">Playground <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Hatch Divider -->
+    <div class="band">
+      <div class="rail hatch-strip" aria-hidden="true"></div>
+    </div>
+
+    <!-- Engineering Highlights -->
+    <section class="band">
+      <div class="rail">
+        <div class="cell">
+          <h2 class="section-kicker mono">Notes</h2>
+          <ul class="highlights">
+            <li>Designed the <strong>Cassette v1 &amp; Report v1</strong> wire specifications with RFC 8785 (JCS) canonical JSON and SHA-256 fingerprinting so TypeScript and Python suites replay and emit byte-identical JUnit XML.</li>
+            <li>Built a <strong>7-step pre-disk secret and PII scrubber</strong> alongside 22 atomic scorers (including 9 SARIF 2.1.0 security and integrity guards) to keep recorded LLM/MCP traces safe in Git.</li>
+            <li>Maintains end-to-end supply-chain hygiene: <strong>OpenSSF Best Practices Passing (#17957)</strong>, OIDC Trusted Publishing with SLSA provenance on npm &amp; PyPI, SHA-pinned workflows, CodeQL, and OpenSSF Scorecard.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work -->
+    <section class="band" id="work">
+      <div class="rail">
+        <div class="cell">
+          <h2 class="section-kicker mono">Selected Work</h2>
+          <div class="work-list">
+            <a class="work-item" href="https://github.com/evalvcr/evalvcr" target="_blank" rel="noopener noreferrer">
+              <div class="work-head">
+                <span class="work-title">evalvcr / evalvcr <span aria-hidden="true">↗</span></span>
+                <span class="work-meta mono">v0.2.1 · MIT · TypeScript + Python</span>
+              </div>
+              <p class="work-desc">
+                Record LLM and MCP (stdio + Streamable HTTP) interactions once, scrub secrets before disk writes, and replay deterministically in Vitest, pytest, Docker, or CI with zero runtime dependencies.
+              </p>
+              <div class="tag-row mono">
+                <span class="tag">TypeScript ESM</span>
+                <span class="tag">Python stdlib</span>
+                <span class="tag">MCP</span>
+                <span class="tag">SARIF 2.1.0</span>
+                <span class="tag">JUnit XML</span>
+              </div>
+            </a>
+
+            <a class="work-item" href="https://github.com/marketplace/actions/evalvcr" target="_blank" rel="noopener noreferrer">
+              <div class="work-head">
+                <span class="work-title">evalvcr / evalvcr-action <span aria-hidden="true">↗</span></span>
+                <span class="work-meta mono">GitHub Marketplace · Composite Action</span>
+              </div>
+              <p class="work-desc">
+                Drop-in CI runner generating Markdown Job Summaries, GitHub Code Scanning SARIF alerts, opt-in sticky PR comments, and a read-only SHA-pinned reusable workflow safe for fork pull requests.
+              </p>
+              <div class="tag-row mono">
+                <span class="tag">GitHub Actions</span>
+                <span class="tag">Code Scanning</span>
+                <span class="tag">Fork-Safe</span>
+              </div>
+            </a>
+
+            <a class="work-item" href="https://evalvcr.vercel.app" target="_blank" rel="noopener noreferrer">
+              <div class="work-head">
+                <span class="work-title">evalvcr Interactive Playground <span aria-hidden="true">↗</span></span>
+                <span class="work-meta mono">Zero-backend · Static Web App</span>
+              </div>
+              <p class="work-desc">
+                Client-side inspector for exploring .evalvcr.json cassettes, evaluation reports, drift diffs, tool traces, and security findings directly in the browser without uploading traces to a server.
+              </p>
+              <div class="tag-row mono">
+                <span class="tag">Vite</span>
+                <span class="tag">Local-first</span>
+                <span class="tag">Diff Inspector</span>
+              </div>
+            </a>
+
+            <a class="work-item" href="https://evalvcr.mintlify.site" target="_blank" rel="noopener noreferrer">
+              <div class="work-head">
+                <span class="work-title">Documentation &amp; Ecosystem <span aria-hidden="true">↗</span></span>
+                <span class="work-meta mono">npm · PyPI · Docker Hub · GHCR</span>
+              </div>
+              <p class="work-desc">
+                Guides, offline provider recipes (OpenAI, Anthropic, Gemini, Azure OpenAI, local Ollama/vLLM), API references, and OpenSSF Best Practices (#17957) security documentation.
+              </p>
+              <div class="tag-row mono">
+                <span class="tag">Mintlify</span>
+                <span class="tag">OIDC / SLSA</span>
+                <span class="tag">OpenSSF Passing</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Focus & Stack -->
+    <section class="band">
+      <div class="rail">
+        <div class="cell">
+          <h2 class="section-kicker mono">Focus &amp; Stack</h2>
+          <div class="stack-grid">
+            <div class="stack-box">
+              <p class="stack-label mono">Core Engineering</p>
+              <p class="stack-value">TypeScript (strict ESM, Node &ge; 20), Python (&ge; 3.10 stdlib, pytest), SQL / Postgres</p>
+            </div>
+            <div class="stack-box">
+              <p class="stack-label mono">Protocols &amp; Specs</p>
+              <p class="stack-value">Model Context Protocol (MCP), RFC 8785 JCS, SARIF 2.1.0, JUnit XML, VCR Replay</p>
+            </div>
+            <div class="stack-box">
+              <p class="stack-label mono">CI &amp; Supply Chain</p>
+              <p class="stack-value">GitHub Actions, OIDC Trusted Publishing, SLSA Provenance, CodeQL, OpenSSF Scorecard</p>
+            </div>
+            <div class="stack-box">
+              <p class="stack-label mono">Distribution</p>
+              <p class="stack-value">npm, PyPI, Multi-arch Docker (amd64/arm64), GitHub Marketplace, Static Web</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="band">
+    <div class="rail">
+      <div class="footer-cell">
+        <span class="mono">@northgardtracker</span>
+        <div class="footer-links">
+          <a href="https://github.com/northgardtracker" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/NorthgardTrcker" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="https://dev.to/northgardtracker" target="_blank" rel="noopener noreferrer">Dev.to</a>
+          <a href="https://www.bestpractices.dev/projects/17957" target="_blank" rel="noopener noreferrer">OpenSSF #17957</a>
+          <a href="https://github.com/sponsors/northgardtracker" target="_blank" rel="noopener noreferrer">Sponsor</a>
+          <a href="mailto:northgardtracker@gmail.com">Email</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var sun = document.getElementById("icon-sun");
+      var moon = document.getElementById("icon-moon");
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+
+      function syncIcons() {
+        var isLight = root.getAttribute("data-theme") === "light";
+        sun.style.display = isLight ? "none" : "block";
+        moon.style.display = isLight ? "block" : "none";
+        if (metaTheme) metaTheme.setAttribute("content", isLight ? "#ffffff" : "#0a0a0c");
+      }
+
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        syncIcons();
+      });
+      syncIcons();
+
+      var clockEl = document.getElementById("local-time");
+      function updateClock() {
+        try {
+          var formatted = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          }).format(new Date());
+          clockEl.textContent = formatted;
+        } catch (e) {
+          clockEl.textContent = "UTC+7";
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+    })();
+  </script>
+</body>
+</html>
